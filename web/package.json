@@ -1,0 +1,8 @@
+{
+  "name": "dna-recovery-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "tsc --noEmit && vite build"},
+  "dependencies": {"react": "^19", "react-dom": "^19", "three": "^0.180"},
+  "devDependencies": {"@types/react": "^19", "@types/react-dom": "^19", "@types/three": "^0.180", "typescript": "^5", "vite": "^7"}
+}
