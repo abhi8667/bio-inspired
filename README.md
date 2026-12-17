@@ -21,10 +21,17 @@ Open [the local lab](http://127.0.0.1:8765). The first upload initializes the en
 Connect this repository in the Render Dashboard and create a Blueprint from
 `render.yaml`. It configures a Free Docker web service in Singapore.
 
-Set `DNA_PREVIEW_PASSWORD` to a unique random password of at least 24 characters
-when prompted. Render generates `DNA_VAULT_KEY` for the encrypted vault.
+Render generates `DNA_PREVIEW_GENERATED_PASSWORD` and `DNA_VAULT_KEY` when
+you sync the Blueprint. Open the service URL and sign in as `preview` using
+`DNA_PREVIEW_GENERATED_PASSWORD` from the service's Environment tab. To choose
+your own password, set `DNA_PREVIEW_PASSWORD` to a unique random value of
+at least 24 characters.
 
-Open the service URL and sign in as `preview`. Everyone with the preview
+If an existing deployment fails at startup on the password check, sync the
+updated Blueprint. For a manually configured web service, set
+`DNA_PREVIEW_PASSWORD` in Environment and select **Save and deploy**.
+
+Everyone with the preview
 password shares the hosted vault. Upload files intended for that audience.
 The Free service stores the vault in temporary storage. Uploads and experiment
 runs are cleared when the service sleeps, restarts, or redeploys. The first

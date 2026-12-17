@@ -12,5 +12,5 @@ services:
         value: "true"
       - key: DNA_VAULT_KEY
         generateValue: true
-      - key: DNA_PREVIEW_PASSWORD
-        sync: false
+      - key: DNA_PREVIEW_GENERATED_PASSWORD
+        generateValue: true

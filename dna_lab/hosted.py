@@ -15,7 +15,9 @@ from .app import create_app
 def create_hosted_app():
     password = os.environ.get("DNA_PREVIEW_PASSWORD", "")
     if len(password) < 24:
-        raise RuntimeError("DNA_PREVIEW_PASSWORD must be at least 24 characters")
+        password = os.environ.get("DNA_PREVIEW_GENERATED_PASSWORD", "")
+    if len(password) < 24:
+        raise RuntimeError("Sync the Render Blueprint to generate DNA_PREVIEW_GENERATED_PASSWORD, or set DNA_PREVIEW_PASSWORD to a random password of at least 24 characters")
 
     try:
         vault_key = b64decode(os.environ.get("DNA_VAULT_KEY", ""), validate=True)
