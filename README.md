@@ -16,6 +16,25 @@ pnpm --dir web build
 
 Open [the local lab](http://127.0.0.1:8765). The first upload initializes the encryption key in your operating system credential store. The vault lives at `data/vault.db`. Preserve that credential to reopen the vault. The default upload limit is 2 MiB per TXT (UTF-8), PDF, PNG or JPEG file.
 
+## Deploy the private preview on Render
+
+Connect this repository in the Render Dashboard and create a Blueprint from
+`render.yaml`. It configures a Free Docker web service in Singapore.
+
+Set `DNA_PREVIEW_PASSWORD` to a unique random password of at least 24 characters
+when prompted. Render generates `DNA_VAULT_KEY` for the encrypted vault.
+
+Open the service URL and sign in as `preview`. Everyone with the preview
+password shares the hosted vault. Upload files intended for that audience.
+The Free service stores the vault in temporary storage. Uploads and experiment
+runs are cleared when the service sleeps, restarts, or redeploys. The first
+request after idle sleep can take about a minute. Download recovered files
+before leaving the preview. See the [Render Free tier documentation](https://render.com/docs/free).
+
+## Simulation mode
+
+Choose a scenario and select **Run simulation**. Upload a demo file or use the sample text. The app saves an encrypted vault entry, prepares the experiment, then plays its 11 stages using the actual file data. Pause, step backward or forward, or jump to a stage to inspect the byte vote and verification result. Replay uses the same experiment.
+
 ## Demonstration
 
 1. Open a file and inspect the encoding, complement, reversal and keyed shuffle stages. Use **Replay shuffle** to see groups move and drag the helix to rotate it. Open the same file from the vault after restarting the server.

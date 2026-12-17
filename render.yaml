@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dna-recovery-lab
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: DNA_VAULT
+        value: /tmp/dna-recovery-lab/vault.db
+      - key: DNA_TEMPORARY_VAULT
+        value: "true"
+      - key: DNA_VAULT_KEY
+        generateValue: true
+      - key: DNA_PREVIEW_PASSWORD
+        sync: false

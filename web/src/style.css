@@ -45,3 +45,5 @@ pre,dd{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,mono
 .view-controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 .helix canvas{cursor:grab;touch-action:none}.helix canvas:active{cursor:grabbing}.group-position{font-size:.875rem;color:#a6b4d1;margin-bottom:8px}
+
+.vault-notice { margin: 0 0 18px; padding: 10px 14px; border: 1px solid #78603c; border-radius: 8px; background: #241d15; color: #ffdc9f; }

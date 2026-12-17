@@ -3,26 +3,15 @@ import { createRoot } from "react-dom/client";
 import { colors, Helix } from "./Helix";
 import "./style.css";
 
-type Entry = { id: string; name: string; size: number; length: number };
-type Stage = "encoded" | "complement" | "reverse" | "stored";
-type SequenceWindow = { start: number; length: number; sequence: string; changes: number[]; shuffleSources: number[] };
-type Run = { id: string; positions: number[] };
-type Result = { status: string; disagreements: number; unresolved: number };
-type Inspection = { before: string; after: string; byte: number; copy: number; pair: number; copies: number[]; vote: number | null };
+import { api, saveFile, type Entry, type Stage, type SequenceWindow, type Run, type Result, type Inspection } from "./api";
+import { Simulation } from "./Simulation";
 const demo = "ACGTTAGCACGTGTTAGCACGTACGGTCATGCTAGCCTAGGCATAGCA";
 const emptyChanges: number[] = [];
 const stages: [Stage, string][] = [["encoded", "Encode"], ["complement", "Complement"], ["reverse", "Reverse"], ["stored", "Keyed shuffle"]];
 
-async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch("/api" + path, options);
-  if (!response.ok) {
-    const value = await response.json().catch(() => ({}));
-    throw new Error(typeof value.detail === "string" ? value.detail : "The request could not be completed.");
-  }
-  return response.json();
-}
-
 function App() {
+  const [temporaryVault, setTemporaryVault] = useState(false);
+  const [guided, setGuided] = useState(false);
   const [vault, setVault] = useState<Entry[]>([]);
   const [entry, setEntry] = useState<Entry | null>(null);
   const [stage, setStage] = useState<Stage>("stored");
@@ -54,7 +43,12 @@ function App() {
     finally { setBusy(""); }
   }
 
-  useEffect(() => { api<Entry[]>("/entries").then(setVault).catch(error => setError(error.message)); }, []);
+  useEffect(() => {
+    api<Entry[]>("/entries").then(setVault).catch(error => setError(error.message));
+    api<{ temporaryVault: boolean }>("/hosting")
+      .then(settings => setTemporaryVault(settings.temporaryVault))
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     if (!base) return;
     const controller = new AbortController();
@@ -85,10 +79,7 @@ function App() {
 
   function upload(file: File) {
     void act("Encrypting file…", async () => {
-      await api("/setup", { method: "POST" });
-      const body = new FormData();
-      body.append("file", file);
-      const stored = await api<Entry>("/entries", { method: "POST", body });
+      const stored = await saveFile(file);
       open(stored, "encoded");
       setVault(previous => [stored, ...previous]);
     });
@@ -118,6 +109,7 @@ function App() {
       <label className="upload">Open file<input type="file" accept=".txt,.pdf,.png,.jpg,.jpeg" disabled={!!busy}
         onChange={event => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = ""; }} /></label>
     </header>
+    {temporaryVault && <p className="vault-notice">Temporary preview vault. Uploads are cleared when the service sleeps, restarts, or redeploys.</p>}
     <div className="workspace">
       <section className="visual">
         <div className="visual-top"><div><p className="overline">Sequence workspace</p>
@@ -158,6 +150,7 @@ function App() {
           </select></label>
           {mode === "random" && <div className="inputs"><label>Count<input type="number" min="0" max="10000" value={count} onChange={e => setCount(+e.target.value)} /></label>
             <label>Seed<input type="number" min="0" max="4294967295" value={seed} onChange={e => setSeed(+e.target.value)} /></label></div>}
+          <button className="simulation-trigger" disabled={!!busy} onClick={() => setGuided(true)}>▶ Run simulation</button>
           <button disabled={!entry || !!busy} onClick={simulate}>Run experiment</button>
           {run && <button disabled={!!busy} onClick={() => { setRun(null); setResult(null); setSelected(null); }}>Reset</button>}
           {!!run?.positions.length && <select aria-label="Inspect substitution" value={selected !== null && run.positions.includes(selected) ? selected : ""}
@@ -183,6 +176,12 @@ function App() {
       else void act("Comparing…", async () => setComparison(await api("/compare")));
     }}>{comparison ? "Close demo comparison" : "Compare demo keys"}</button>
     {comparison && <dl><dt>Input</dt><dd>{comparison.sample}</dd><dt>Key A</dt><dd>{comparison.first}</dd><dt>Key B</dt><dd>{comparison.second}</dd></dl>}</div>
+    {guided && <Simulation mode={mode} count={count} seed={seed}
+      onSaved={stored => setVault(previous => [stored, ...previous])}
+      onClose={() => {
+        setGuided(false);
+        api<Entry[]>("/entries").then(setVault).catch(error => setError(error.message));
+      }} />}
     <div className="status" role="status">{busy || error}</div>
   </main>;
 }

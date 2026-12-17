@@ -49,7 +49,7 @@ def validate(name, data):
         raise ValueError("Choose a valid TXT, PDF, PNG or JPEG file")
 
 
-def create_app(path=None, test_key=None):
+def create_app(path=None, vault_key=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.vault = Vault(path or Path(os.environ.get("DNA_VAULT", "data/vault.db")))
@@ -63,7 +63,7 @@ def create_app(path=None, test_key=None):
     def key(setup=False):
         with lock:
             try:
-                return test_key if test_key is not None else app.state.vault.key(setup=setup)
+                return vault_key if vault_key is not None else app.state.vault.key(setup=setup)
             except (LookupError, KeyringError, ValueError) as exc:
                 raise HTTPException(409, "Vault key unavailable. Unlock the credential store or initialize an empty vault.") from exc
 
@@ -88,6 +88,10 @@ def create_app(path=None, test_key=None):
     def setup():
         key(setup=True)
         return {"ready": True}
+
+    @app.get("/api/hosting")
+    def hosting():
+        return {"temporaryVault": os.environ.get("DNA_TEMPORARY_VAULT") == "true"}
 
     @app.get("/api/entries")
     def entries():
